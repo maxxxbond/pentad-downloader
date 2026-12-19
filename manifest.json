@@ -1,0 +1,189 @@
+{
+  "id": "maxxxbond.downloader",
+  "name": "Download",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "View.qml",
+  "controller": "Controller.qml",
+  "allowedSlots": [
+    "sidebar-left"
+  ],
+  "pentads": [
+    "left-menu"
+  ],
+  "defaults": {
+    "folder": "",
+    "quality": "1080",
+    "compatible": true,
+    "browser": "auto",
+    "playlists": false,
+    "folderPerSite": false
+  },
+  "settingsFields": [
+    {
+      "key": "folder",
+      "kind": "text",
+      "label": "Folder",
+      "help": "Where files go. Empty means your Downloads folder."
+    },
+    {
+      "key": "folderPerSite",
+      "kind": "boolean",
+      "label": "A folder for each site",
+      "help": "Puts files from YouTube, Instagram and the rest into folders named after the site."
+    },
+    {
+      "key": "quality",
+      "kind": "select",
+      "label": "Video quality",
+      "help": "The highest picture to fetch. A video that has less comes as it is.",
+      "options": [
+        {
+          "value": "best",
+          "label": "Best available"
+        },
+        {
+          "value": "2160",
+          "label": "Up to 4K"
+        },
+        {
+          "value": "1440",
+          "label": "Up to 1440p"
+        },
+        {
+          "value": "1080",
+          "label": "Up to 1080p"
+        },
+        {
+          "value": "720",
+          "label": "Up to 720p"
+        },
+        {
+          "value": "480",
+          "label": "Up to 480p"
+        }
+      ]
+    },
+    {
+      "key": "compatible",
+      "kind": "boolean",
+      "label": "Files that play everywhere",
+      "help": "Prefers H.264 video in MP4, which phones, editors and messengers open. Off fetches the best codec the site has."
+    },
+    {
+      "key": "playlists",
+      "kind": "boolean",
+      "label": "Whole playlists",
+      "help": "A link to a video inside a playlist fetches the whole playlist. Off fetches only that video."
+    },
+    {
+      "key": "browser",
+      "kind": "select",
+      "label": "Sign in with",
+      "help": "When a site wants you signed in (Instagram, private videos), the download tries again with this browser's sign-in, read on this computer. It is never read for sites that do not ask.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Your default browser"
+        },
+        {
+          "value": "none",
+          "label": "Never"
+        },
+        {
+          "value": "firefox",
+          "label": "Firefox"
+        },
+        {
+          "value": "zen",
+          "label": "Zen"
+        },
+        {
+          "value": "librewolf",
+          "label": "LibreWolf"
+        },
+        {
+          "value": "floorp",
+          "label": "Floorp"
+        },
+        {
+          "value": "chrome",
+          "label": "Chrome"
+        },
+        {
+          "value": "chromium",
+          "label": "Chromium"
+        },
+        {
+          "value": "brave",
+          "label": "Brave"
+        },
+        {
+          "value": "vivaldi",
+          "label": "Vivaldi"
+        },
+        {
+          "value": "edge",
+          "label": "Edge"
+        },
+        {
+          "value": "opera",
+          "label": "Opera"
+        }
+      ]
+    }
+  ],
+  "tool": {
+    "protocolVersion": 1,
+    "category": "Files",
+    "keywords": [
+      "download",
+      "save",
+      "video",
+      "youtube",
+      "instagram",
+      "tiktok",
+      "reel",
+      "music",
+      "mp3",
+      "link",
+      "url"
+    ],
+    "accepts": [
+      "text/plain",
+      "text/uri-list"
+    ],
+    "produces": [],
+    "execution": "network",
+    "multiple": true,
+    "maxItems": 20,
+    "maxBytes": 65536
+  },
+  "spotlight": {
+    "protocolVersion": 1,
+    "sources": [
+      {
+        "id": "links",
+        "title": "Download",
+        "keyword": "dl",
+        "list": [
+          "./helper/pentad_download.py",
+          "spotlight"
+        ],
+        "query": true,
+        "icon": "./icons/download.svg"
+      },
+      {
+        "id": "clipboard",
+        "title": "Download the copied link",
+        "list": [
+          "./helper/pentad_download.py",
+          "spotlight",
+          "--clipboard"
+        ],
+        "cacheSeconds": 0,
+        "icon": "./icons/download.svg"
+      }
+    ]
+  }
+}

@@ -70,7 +70,7 @@ _child: subprocess.Popen | None = None
 
 
 def emit(event: str, **fields) -> None:
-    """One event per line on stdout: engine, title, progress, cookies, file, done, error."""
+    """One event per line on stdout: engine, title, info, progress, cookies, file, done, error."""
     print(json.dumps({"event": event, **fields}, ensure_ascii=False), flush=True)
 
 
@@ -203,6 +203,7 @@ def ytdlp_command(url: str, folder: Path, options, cookies: str) -> list[str]:
         "download:PENTAD-P %(progress._percent)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|"
         "%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s",
         "--print", "before_dl:PENTAD-T %(title)s",
+        "--print", "before_dl:PENTAD-I %(.{title,uploader,channel,description,duration,extractor_key,webpage_url})j",
         "--print", "after_move:PENTAD-F %(filepath)s",
         "-P", str(folder),
         "-o", "%(title).150B [%(id)s].%(ext)s",
@@ -225,8 +226,29 @@ def ytdlp_command(url: str, folder: Path, options, cookies: str) -> list[str]:
     return command + ["--", url]
 
 
+def emit_info(text: str, names: dict[str, str]) -> None:
+    """The info event: what the page says about the post (who posted it, its caption), for tools that read it.
+    names maps each field of the event to the tool's own key; a field the page lacks is left out."""
+    try:
+        given = json.loads(text)
+    except ValueError:
+        return
+    if not isinstance(given, dict):
+        return
+    fields = {}
+    for field, key in names.items():
+        value = given.get(key)
+        if isinstance(value, str) and value.strip():
+            fields[field] = value
+        elif field == "duration" and isinstance(value, (int, float)) and not isinstance(value, bool):
+            fields[field] = value
+    if fields:
+        emit("info", **fields)
+
+
 def try_ytdlp(url: str, folder: Path, options, cookies: str) -> tuple[list[str], str]:
     files: list[str] = []
+    seen_info: list[bool] = []
 
     def on_line(line: str):
         if line.startswith("PENTAD-P "):
@@ -236,6 +258,11 @@ def try_ytdlp(url: str, folder: Path, options, cookies: str) -> tuple[list[str],
             emit("progress", percent=percent, downloaded=done, total=total or estimate, speed=speed, eta=eta)
         elif line.startswith("PENTAD-T "):
             emit("title", title=line[9:])
+        elif line.startswith("PENTAD-I ") and not seen_info:
+            seen_info.append(True)
+            emit_info(line[9:], {"site": "extractor_key", "uploader": "uploader", "author": "channel",
+                                 "title": "title", "description": "description", "duration": "duration",
+                                 "url": "webpage_url"})
         elif line.startswith("PENTAD-F "):
             path = line[9:]
             if path not in files:
@@ -246,14 +273,26 @@ def try_ytdlp(url: str, folder: Path, options, cookies: str) -> tuple[list[str],
     return files, "" if code == 0 and files else (errors or f"yt-dlp stopped with code {code}")
 
 
+# Printed before each file; a key the site does not have comes out as null.
+GALLERYDL_INFO = ('PENTAD-I {{"site": {category!j}, "uploader": {fullname!j}, "author": {username!j}, '
+                  '"title": {title!j}, "description": {description!j}, "url": {post_url!j}}}')
+
+
 def try_gallerydl(url: str, folder: Path, options, cookies: str) -> tuple[list[str], str]:
     files: list[str] = []
-    command = ["gallery-dl", "--config-ignore", "-D", str(folder)]
+    seen_info: list[bool] = []
+    command = ["gallery-dl", "--config-ignore", "-D", str(folder), "--Print", GALLERYDL_INFO]
     if cookies:
         command += ["--cookies-from-browser", cookies]
     command += ["--", url]
 
     def on_line(line: str):
+        if line.startswith("PENTAD-I "):
+            if not seen_info:
+                seen_info.append(True)
+                emit_info(line[9:], {"site": "site", "uploader": "uploader", "author": "author", "title": "title",
+                                     "description": "description", "url": "url"})
+            return
         # gallery-dl prints each file it saved; "# " marks one that was already there.
         path = line[2:] if line.startswith("# ") else line
         if path.startswith("/") and path not in files:

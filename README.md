@@ -57,7 +57,7 @@ node --test tests/*.test.mjs                         # the queue
 python3 -m unittest discover -s tests -p 'test_*.py' # the helper, against fake yt-dlp and gallery-dl
 ```
 
-- `helper/pentad_download.py` picks the program, reads its progress and prints JSON events, one per line. It also prints the Spotlight items.
+- `helper/pentad_download.py` picks the program, reads its progress and prints JSON events, one per line: `engine`, `title`, `info` (who posted it and its caption, for other tools that call the helper), `progress`, `cookies`, `file`, `done` and `error`. It also prints the Spotlight items.
 - `logic/jobs.mjs` keeps the queue and turns events into what a row shows.
 - `Controller.qml` runs the helper for one link at a time; `View.qml` draws the tool.
 

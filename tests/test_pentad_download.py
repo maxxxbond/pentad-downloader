@@ -31,6 +31,8 @@ if "slow" in url:
     open(os.environ["CALLS"], "a").write("pid %d\n" % os.getpid())
     time.sleep(30)
 print("PENTAD-T A clip", flush=True)
+print('PENTAD-I {"title": "A clip", "uploader": "Someone", "channel": "someone", "description": "Line one\\nline two", "duration": 12.5, "extractor_key": "Youtube", "webpage_url": "' + url + '"}', flush=True)
+print('PENTAD-I {"title": "Again"}', flush=True)
 print("PENTAD-P 50.0|500|1000|NA|250.5|2", flush=True)
 print("PENTAD-P 100.0|1000|1000|NA|NA|0", flush=True)
 path = os.path.join(folder, "A clip [abc].mp4")
@@ -49,6 +51,7 @@ if "needs-login" in url and "--cookies-from-browser" not in args:
 if "nothing" in url:
     print("[gallery-dl][error] No suitable extractor found for '" + url + "'", file=sys.stderr); sys.exit(64)
 for name in ("1.jpg", "2.jpg"):
+    print('PENTAD-I {"site": "instagram", "uploader": "someone", "author": null, "title": null, "description": "A caption", "url": "' + url + '"}')
     path = os.path.join(folder, name)
     open(path, "w").write("picture")
     print(path)
@@ -140,6 +143,20 @@ class HelperTest(unittest.TestCase):
         self.assertNotIn("--cookies-from-browser", calls)
         self.assertIn("-- https://youtube.com/watch?v=abc", calls)
 
+    def test_video_site_tells_who_posted_it_once(self):
+        code, events = self.download("https://youtube.com/watch?v=abc")
+        infos = [event for event in events if event["event"] == "info"]
+        self.assertEqual(infos, [{"event": "info", "site": "Youtube", "uploader": "Someone", "author": "someone",
+                                  "title": "A clip", "description": "Line one\nline two", "duration": 12.5,
+                                  "url": "https://youtube.com/watch?v=abc"}])
+
+    def test_gallery_tells_its_caption_once_and_leaves_out_what_it_lacks(self):
+        code, events = self.download("https://example.com/pictures/1")
+        infos = [event for event in events if event["event"] == "info"]
+        self.assertEqual(infos, [{"event": "info", "site": "instagram", "uploader": "someone",
+                                  "description": "A caption", "url": "https://example.com/pictures/1"}])
+        self.assertIn("--Print PENTAD-I", self.calls.read_text())
+
     def test_login_retries_with_the_chosen_browser_only_after_the_site_asks(self):
         code, events = self.download("https://instagram.com/reel/needs-login/", "--browser", "firefox")
         self.assertEqual(code, 0)
@@ -192,6 +209,7 @@ class HelperTest(unittest.TestCase):
     def test_missing_tools_are_named(self):
         for name in ("yt-dlp", "gallery-dl"):
             (self.bin / name).unlink()
+        self.env["PATH"] = str(self.bin)  # the real tools in /usr/bin must not count
         code, events = self.download("https://youtube.com/watch?v=abc", "--mode", "audio")
         self.assertEqual(events[-1]["reason"], "missing-tool")
 

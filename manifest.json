@@ -185,5 +185,21 @@
         "icon": "./icons/download.svg"
       }
     ]
-  }
+  },
+  "requires": [
+    {
+      "command": "yt-dlp",
+      "package": "yt-dlp"
+    },
+    {
+      "command": "ffmpeg",
+      "package": "ffmpeg"
+    },
+    {
+      "command": "gallery-dl",
+      "package": "gallery-dl",
+      "optional": true,
+      "purpose": "Picture posts and galleries"
+    }
+  ]
 }

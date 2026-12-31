@@ -124,6 +124,14 @@ export function start(state, id) {
 
 const finite = value => typeof value === 'number' && isFinite(value) ? value : null;
 
+// Only numeric progress fields are retained by the controller's single pending slot.
+export function progressFields(event) {
+  return {
+    percent: finite(event.percent) === null ? null : Math.max(0, Math.min(100, event.percent)),
+    downloaded: finite(event.downloaded), total: finite(event.total), speed: finite(event.speed), eta: finite(event.eta),
+  };
+}
+
 // One event of the helper (helper/pentad_download.py emit()).
 export function reduce(state, id, event) {
   if (!event || typeof event.event !== 'string') return state;
@@ -135,10 +143,7 @@ export function reduce(state, id, event) {
     case 'cookies':
       return update(state, id, () => ({ cookies: String(event.browser || '') }));
     case 'progress':
-      return update(state, id, () => ({
-        percent: finite(event.percent) === null ? null : Math.max(0, Math.min(100, event.percent)),
-        downloaded: finite(event.downloaded), total: finite(event.total), speed: finite(event.speed), eta: finite(event.eta),
-      }));
+      return update(state, id, () => progressFields(event));
     case 'file':
       return update(state, id, job => ({
         files: job.files.indexOf(event.path) < 0 ? job.files.concat([String(event.path)]) : job.files,

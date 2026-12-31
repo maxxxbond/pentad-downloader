@@ -20,6 +20,7 @@ QtObject {
     readonly property var summary: Jobs.summary(state)
     property string runningId: ''
     property bool cancelling: false
+    property var pendingProgress: null
 
     // Returns a receipt; rejected batches keep their input and do not start a job.
     function add(text, mode) {
@@ -36,6 +37,7 @@ QtObject {
     }
     function cancel(id) {
         if (id === runningId && worker.running) {
+            flushProgress(false);
             cancelling = true;
             worker.signal(15);
         } else {
@@ -57,11 +59,50 @@ QtObject {
         if (!allowed || worker.running || runningId !== '') return;
         const job = Jobs.nextJob(state);
         if (!job) return;
+        progressTimer.stop();
+        pendingProgress = null;
         runningId = job.id;
         cancelling = false;
         state = Jobs.start(state, job.id);
         worker.command = Jobs.command(helperPath, job, settings);
         worker.running = true;
+    }
+
+    function applyEvent(id, event) {
+        const before = state;
+        const next = Jobs.reduce(before, id, event);
+        if (next !== before) state = next;
+    }
+
+    // First progress is immediate. Later samples replace one bounded slot until
+    // the non-restarting timer fires. Every other event flushes that slot first.
+    function flushProgress(keepWindow) {
+        const pending = pendingProgress;
+        pendingProgress = null;
+        progressTimer.stop();
+        if (pending && pending.id === runningId) {
+            applyEvent(pending.id, pending.event);
+            if (keepWindow) progressTimer.start();
+        }
+    }
+    function handleEvent(event) {
+        if (!runningId || !event || typeof event.event !== 'string') return;
+        if (event.event === 'progress') {
+            if (progressTimer.running) {
+                pendingProgress = { id: runningId, event: Object.assign({ event: 'progress' }, Jobs.progressFields(event)) };
+            } else {
+                applyEvent(runningId, event);
+                progressTimer.start();
+            }
+        } else {
+            flushProgress(false);
+            applyEvent(runningId, event);
+        }
+    }
+    readonly property Timer progressTimer: Timer {
+        interval: 100
+        repeat: false
+        onTriggered: root.flushProgress(true)
     }
 
     readonly property Process worker: Process {
@@ -70,14 +111,11 @@ QtObject {
             onRead: function (line) {
                 let event = null;
                 try { event = JSON.parse(String(line)); } catch (error) { return; }
-                if (root.runningId) {
-                    const before = root.state;
-                    const next = Jobs.reduce(before, root.runningId, event);
-                    if (next !== before) root.state = next;
-                }
+                root.handleEvent(event);
             }
         }
         onExited: function (exitCode, exitStatus) {
+            root.flushProgress(false);
             const id = root.runningId;
             root.runningId = '';
             if (id) root.state = Jobs.stopped(root.state, id, root.cancelling);

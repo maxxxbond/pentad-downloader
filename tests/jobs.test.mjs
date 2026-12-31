@@ -231,3 +231,11 @@ test('queue model IDs change only on structural changes and retain order', () =>
   assert.deepEqual(Jobs.rowIds(keys, removed.jobs), [keys[1]]);
   assert.deepEqual(Jobs.rowIds(keys, progressed.jobs.slice().reverse()), keys.slice().reverse());
 });
+
+test('pending progress uses the same bounded numeric projection as immediate events', () => {
+  const incoming = {event:'progress',percent:150,downloaded:2048,total:{bad:'large'},speed:'1',eta:null,extra:'ignored'};
+  const fields = Jobs.progressFields(incoming);
+  assert.deepEqual(fields, {percent:100,downloaded:2048,total:null,speed:null,eta:null});
+  const state = Jobs.start(Jobs.addJobs(Jobs.initialState,['https://example.invalid/a'],'auto'),'job-1');
+  assert.deepEqual(Jobs.reduce(state,'job-1',incoming),Jobs.reduce(state,'job-1',{event:'progress',...fields}));
+});

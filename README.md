@@ -2,7 +2,7 @@
 
 A [Pentad](https://github.com/maxxxbond/pentad) extension that downloads whatever a link points at: a YouTube video, an Instagram reel, a TikTok, a song from SoundCloud, a Pinterest board, a Reddit gallery, a PDF. No site APIs, no accounts, no service running in the background.
 
-- **In the left menu:** paste or drop links, choose **Everything** or **Sound only**, press **Download**. The queue under it shows each link's progress and then opens the file or its folder. Downloads keep going when the menu closes.
+- **In the left menu:** paste or drop links, choose **Everything** or **Sound only**, press **Download**. The queue under it shows each link's progress and then opens the file or its folder. Downloads keep going when the menu closes. The first progress sample appears immediately; dense samples update the queue at a target 100 ms interval, while titles, engine changes, files and completion remain immediate.
 - **In Spotlight:** type `dl` and a link, or just `download` with a link in the clipboard. Enter downloads it, Tab offers the sound alone. A notification says when it is done, with **Open** and **Show in folder**.
 
 ## How it works
@@ -54,7 +54,7 @@ Spotlight downloads use the same settings: the widget writes them to `~/.config/
 
 ```sh
 node --test tests/*.test.mjs                         # the queue
-python3 -m unittest discover -s tests -p 'test_*.py' # the helper, against fake yt-dlp and gallery-dl
+python3 -m unittest discover -s tests -p 'test_*.py' # helper fixtures and optional offscreen controller (PySide6)
 ```
 
 - `helper/pentad_download.py` picks the program, reads its progress and prints JSON events, one per line: `engine`, `title`, `info` (who posted it and its caption, for other tools that call the helper), `progress`, `cookies`, `file`, `done` and `error`. It also prints the Spotlight items.

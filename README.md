@@ -1,6 +1,29 @@
-# Download for Pentad
+<div align="center">
 
-A [Pentad](https://github.com/maxxxbond/pentad) extension that downloads whatever a link points at: a YouTube video, an Instagram reel, a TikTok, a song from SoundCloud, a Pinterest board, a Reddit gallery, a PDF. No site APIs, no accounts, no service running in the background.
+<h1>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup.svg">
+<img src="docs/assets/brand/lockup-on-light.svg" alt="Pentad Download" height="72">
+</picture>
+</h1>
+
+**Paste a link. Keep the file.**
+
+A video, a reel, a song, a gallery, a PDF: Download saves what the link points at.<br>No accounts, no site keys, nothing running in the background.
+
+[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-869677)](LICENSE)
+[![Extension for Pentad](https://img.shields.io/badge/extension%20for-Pentad-869677)](https://github.com/maxxxbond/pentad)
+[![Uses yt-dlp and gallery-dl](https://img.shields.io/badge/uses-yt--dlp%20%C2%B7%20gallery--dl-869677)](#how-it-works)
+
+![The Download tool with a queue: one link waiting, one at 62 percent, one that wants a sign-in and one finished](docs/assets/download.png)
+
+[Install](#install) · [How it works](#how-it-works) · [Settings](#settings) · [The family](#the-pentad-family)
+
+If Download saves you a hunt through ad-filled converter sites, a ⭐ helps other people find it.
+
+</div>
+
+Download is an extension for [Pentad](https://github.com/maxxxbond/pentad) and lives inside it.
 
 - **In the left menu:** paste or drop links, choose **Everything** or **Sound only**, press **Download**. The queue under it shows each link's progress and then opens the file or its folder. Downloads keep going when the menu closes.
 - **In Spotlight:** type `dl` and a link, or just `download` with a link in the clipboard. Enter downloads it, Tab offers the sound alone. A notification says when it is done, with **Open** and **Show in folder**.
@@ -49,6 +72,28 @@ Then open the left menu's tools and pick **Download**, or add it to the left men
 | Sign in with | your default browser | The browser whose sign-in is used when a site asks for one: Firefox, Zen, LibreWolf, Floorp, Chrome, Chromium, Brave, Vivaldi, Edge, Opera, or never. |
 
 Spotlight downloads use the same settings: the widget writes them to `~/.config/pentad-downloader/settings.json`.
+
+## The Pentad family
+
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/family.png">
+<img src="docs/assets/family-on-light.png" alt="The marks of the six pieces: Ring, Capture, Tools, Download, Greeter and Core" width="880">
+</picture>
+</p>
+
+[Pentad](https://github.com/maxxxbond/pentad) is a desktop shell for Hyprland. These are the pieces of it that have a repository of their own. You take the one you need.
+
+- [Ring](https://github.com/maxxxbond/pentad-ring): Your own actions in a round menu under the pointer.
+- [Capture](https://github.com/maxxxbond/pentad-capture): A screenshot editor.
+- [Tools](https://github.com/maxxxbond/pentad-tools): Small jobs on files, in a window or from a script.
+- **Download**: Saves what a link points at. An extension for Pentad.
+- [Greeter](https://github.com/maxxxbond/pentad-greeter): A login screen for greetd. Experimental.
+- [Core](https://github.com/maxxxbond/pentad-core): The contracts the apps share. For developers.
+
+The marks are cut like the Pentad mark: straight cuts, clear gaps, light from the upper left. The palest stone in each one stands for your work.
+
+Technology should give us time back, not take it. That is the idea behind Pentad, and each piece is held to it: it does its one job and gets out of the way.
 
 ## Development
 
